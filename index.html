@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>商品清单</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+    }
+    h1 {
+      text-align: center;
+      color: #ff4400;
+      margin-bottom: 24px;
+      font-size: 20px;
+    }
+    /* 分类竖排样式 */
+    .category-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .category-btn {
+      background: #ff4400;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 16px;
+      cursor: pointer;
+      text-align: center;
+    }
+    /* 商品列表样式 */
+    .goods-item {
+      background: #fafafa;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .goods-name {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .goods-price {
+      font-size: 18px;
+      color: #ff4400;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>精选商品清单</h1>
+    <!-- 竖排商品分类 -->
+    <div class="category-group">
+      <button class="category-btn" data-cate="snacks">零食类</button>
+      <button class="category-btn" data-cate="skincare">护肤类</button>
+      <button class="category-btn" data-cate="baby">婴儿用品类</button>
+      <button class="category-btn" data-cate="daily">生活用品类</button>
+      <button class="category-btn" data-cate="food">食品调料类</button>
+    </div>
+    <!-- 商品列表展示区 -->
+    <div id="goodsList"></div>
+  </div>
+
+  <script>
+    // 所有商品数据（已按你发的全部整理，分类对应）
+    const goodsData = {
+      snacks: [
+        {
+          name: "碧翠园巧克力泥巴派蛋糕",
+          price: "¥19.9起",
+          url: "https://e.tb.cn/h.i1cOi4NH8kKHRry?tk=bwzYUHcziLZ"
+        },
+        {
+          name: "太平酵母咸味苏打饼干",
+          price: "¥9.9起",
+          url: "https://e.tb.cn/h.icLPSjdRDmwL4dP?tk=2VBUUHcAuwN"
+        },
+        {
+          name: "陈阿炳风干鸭架鸭锁骨",
+          price: "¥16.8起",
+          url: "https://e.tb.cn/h.icLkEn9dCh1ax0L?tk=i7G5UHcBBGw"
+        },
+        {
+          name: "豪士藜麦吐司全麦面包",
+          price: "¥24.9起",
+          url: "https://e.tb.cn/h.i1nFcJ5VLyWhib2?tk=12RzUHcU2EW"
+        }
+      ],
+      skincare: [
+        {
+          name: "袋鼠妈妈光感透亮水乳套装",
+          price: "¥129起",
+          url: "https://e.tb.cn/h.i1MkukYorY2Ley6?tk=rV40UHcCxCg"
+        },
+        {
+          name: "润百颜白纱布水乳套装",
+          price: "¥149起",
+          url: "https://e.tb.cn/h.iYOh5mREGcVQs96?tk=Jl8uUHcytFA"
+        },
+        {
+          name: "丝塔芙大白罐保湿霜",
+          price: "¥79起",
+          url: "https://e.tb.cn/h.i1c9lNESmS6VH7c?tk=x88zUHcy2l3"
+        }
+      ],
+      baby: [
+        {
+          name: "安慕斯保湿纸婴儿云柔巾",
+          price: "¥29.9起",
+          url: "https://e.tb.cn/h.iY6DTtW46edVr62?tk=y2T2Usxkuii"
+        }
+      ],
+      daily: [
+        {
+          name: "汉世刘家抽绳垃圾袋",
+          price: "¥5.9起",
+          url: "https://e.tb.cn/h.iY6ynQNg0wCYiR1?tk=X3COUsxmV6Q"
+        },
+        {
+          name: "立白大师香氛乌木玫瑰洗衣液",
+          price: "¥39.9起",
+          url: "https://e.tb.cn/h.icjXsCyJdiua3UY?tk=EIMjUsxOACV"
+        },
+        {
+          name: "维达细韧抽纸100抽20包",
+          price: "¥24.9起",
+          url: "https://e.tb.cn/h.iYDzgj35h7kroSN?tk=it5gUsxPAOk"
+        }
+      ],
+      food: [
+        {
+          name: "香饱饱麻辣香锅底料8斤",
+          price: "¥68起",
+          url: "https://e.tb.cn/h.icjaG2TKXQS1ByX?tk=xM5GUsxRzBW"
+        }
+      ]
+    };
+
+    // 点击分类显示对应商品
+    document.querySelectorAll('.category-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cate = btn.dataset.cate;
+        renderGoods(cate);
+      });
+    });
+
+    // 渲染商品列表
+    function renderGoods(cate) {
+      const goodsList = goodsData[cate] || [];
+      const goodsEl = document.getElementById('goodsList');
+      if (goodsList.length === 0) {
+        goodsEl.innerHTML = '<p style="text-align:center; color:#999; padding:20px 0;">暂无商品</p >';
+        return;
+      }
+      // 拼接商品html
+      const goodsHtml = goodsList.map(item => `
+        <div class="goods-item" onclick="jumpToTaobao('${item.url}')">
+          <div class="goods-name">${item.name}</div>
+          <div class="goods-price">${item.price}</div>
+        </div>
+      `).join('');
+      goodsEl.innerHTML = goodsHtml;
+    }
+
+    // 跳转到淘宝商品页
+    function jumpToTaobao(url) {
+      window.location.href = url;
+    }
+  </script>
+</body>
+</html>
